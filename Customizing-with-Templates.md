@@ -73,3 +73,106 @@ Here is the essence of the **Default** built-in template:
 > [!NOTE] Note
 > {{note | quote}}
 {{/if}}
+```
+
+**Let's break it down:**
+-   `> {{highlight}}`: Puts the highlighted text inside a Markdown blockquote.
+-   `p. {{pageno}}`: Adds the page number.
+-   `{{#if chapter}} in *{{chapter}}*{{/if}}`: **If** a chapter exists, it adds ` in *Chapter Name*`.
+-   `{{#if note}}...{{/if}}`: The entire "Note" section will only be rendered **if** you wrote a note for that highlight.
+-   `{{note | quote}}`: Takes your note text and applies the `quote` filter, which prefixes every line with `> ` to keep it inside the callout.
+
+---
+
+## Reference Guide
+
+### Available Variables `{{variable}}`
+
+You can use the following variables in your template.
+
+#### Highlight Content
+| Variable | Description |
+|---|---|
+| `{{highlight}}` | The highlighted text, formatted with HTML `<mark>` tags for color. Best for live preview. |
+| `{{highlightPlain}}` | The raw text of the highlight without any styling. Best for processing or simple display. |
+| `{{note}}` | The personal note you added to the highlight. |
+| `{{notes}}` | An array of note strings (for advanced use). `{{note}}` is usually what you want. |
+
+#### Annotation Metadata
+| Variable | Description |
+|---|---|
+| `{{pageno}}` | The page number of the highlight. |
+| `{{chapter}}` | The name of the chapter the highlight is in. |
+| `{{date}}` | The date the highlight was created, in a stable format (e.g., "May 23, 2024"). |
+| `{{localeDate}}`| The date formatted according to your system's locale settings. |
+| `{{dailyNoteLink}}`| A link to a daily note in the format `[[YYYY-MM-DD]]`. |
+| `{{isFirstInChapter}}`| A special variable that is `true` only for the first highlight of a new chapter, useful for adding headings. |
+
+#### Color & Style
+| Variable | Description |
+|---|---|
+| `{{color}}` | The normalized color name (e.g., "yellow", "blue", "green"). |
+| `{{callout}}` | An alias for `{{color}}`. Useful for `[!{{callout}}]` syntax. |
+| `{{drawer}}` | The KOReader draw style (e.g., "lighten", "underscore", "strikeout"). |
+| `{{khlBg}}` | The CSS variable for the highlight's background color (e.g., `var(--khl-yellow)`). |
+| `{{khlFg}}` | The CSS variable for the accessible foreground (text) color for the highlight. |
+
+### Conditional Blocks `{{#if variable}}`
+
+Use a conditional block to only show content when a variable has a value. This is essential for optional data like `note` or `chapter`.
+
+**Syntax:** `{{#if variableName}} ... content to show ... {{/if}}`
+
+**Example:**
+This ensures the `Note:` label and blockquote only appear if you actually wrote a note.
+
+```markdown
+{{#if note}}
+Note:
+> {{note}}
+{{/if}}
+```
+
+### Filters `{{variable | filter}}`
+
+Filters let you modify the content of a variable before it's displayed. Chain multiple filters using the `|` pipe character.
+
+**Syntax:** `{{variable | filter1 | filter2:argument}}`
+
+**Available Filters:**
+| Filter | Description | Example |
+|---|---|---|
+| `quote` | Prefixes each line of the text with `> ` for blockquotes. | `{{note | quote}}` |
+| `stripHTML` | Removes any HTML tags from the text. | `{{highlight | stripHTML}}` |
+| `br2nl` | Converts HTML `<br>` tags into actual newlines. | `{{highlightPlain | br2nl}}` |
+| `truncate:N` | Shortens the text to `N` characters, adding an ellipsis `…` if truncated. | `{{highlightPlain | truncate:100}}` |
+| `lower` | Converts the text to lowercase. | `{{authors | lower}}` |
+| `upper` | Converts the text to uppercase. | `{{title | upper}}` |
+
+---
+
+## Putting It All Together: A Power-User Example
+
+Let's create a template that adds a heading for each new chapter and uses callouts for notes.
+
+**Template Code:**
+```markdown
+{{#if isFirstInChapter}}
+### {{chapter}}
+{{/if}}
+
+> {{highlight}}
+> — p. {{pageno}}
+
+{{#if note}}
+> [!NOTE] My thoughts on this highlight
+> {{note | quote}}
+{{/if}}
+```
+
+**How it works:**
+1.  `{{#if isFirstInChapter}}`: If this is the first highlight in a chapter, it prints a Level 3 Markdown heading with the chapter name.
+2.  `> {{highlight}}`: The highlight text is blockquoted.
+3.  `> — p. {{pageno}}`: A citation-style line is added with the page number.
+4.  `{{#if note}}`: The note callout is only added if a note exists.
+5.  `{{note | quote}}`: The `quote` filter correctly formats the note to appear inside the callout block.
